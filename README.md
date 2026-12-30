@@ -41,6 +41,19 @@ west build -b bbc_microbit_v2 -d ../microbit-zephyr-multitask-led/build ../micro
 `BLINK_MS` を 2000 にして、モード0と1をそれぞれ比較します。単一ループでは2秒ごとにしかボタンを確認しません。一方、モード1では点滅担当が休んでいる間もボタン担当が動けます。
 同じ単一ループでも時刻を見ながら処理する非ブロッキング方式や割り込みを使えば改善できます。今回は二つの処理の役割を分けて理解するための実験です。
 
+
+
+## 実機確認結果（micro:bit v2）
+
+2026年12月30日、500msと2000ms、単一ループと2スレッドの計4種類を実機で確認しました。
+
+- 単一ループ・500ms：左LEDは0.5秒間隔で点滅。Aボタンへの反応遅れ、短い押下の取りこぼしを確認。
+- 2スレッド・500ms：点滅を維持しながら右LEDが素早く反応。今回の試行では素早い押下も取りこぼしなし。
+- 単一ループ・2000ms：左LEDは2秒間隔で点滅。反応遅れと取りこぼしがさらに目立った。
+- 2スレッド・2000ms：2秒間隔の点滅を維持しながら右LEDが素早く反応。今回の試行では取りこぼしなし。
+
+これは手動操作による定性的な実機確認です。厳密な応答時間や最短検出可能パルス幅は測定していません。2スレッドでも十分に短い押下は10ms間隔の読み取りの間に入り、取りこぼす可能性があります。
+
 ## 参考
 - [Zephyr Threads](https://docs.zephyrproject.org/latest/kernel/services/threads/index.html)
 - [Zephyr Basic Threads Sample](https://docs.zephyrproject.org/latest/samples/basic/threads/README.html)
